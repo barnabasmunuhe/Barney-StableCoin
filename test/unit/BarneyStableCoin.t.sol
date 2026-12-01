@@ -279,7 +279,7 @@ contract BSCTest is Test {
 
     function test_nonAdminCannotGrantRoles() public {
         bytes32 role = bsc.MINTER_ROLE();
-        
+
         vm.expectRevert(
             abi.encodeWithSignature(
                 "AccessControlUnauthorizedAccount(address,bytes32)", attacker, bsc.DEFAULT_ADMIN_ROLE()
