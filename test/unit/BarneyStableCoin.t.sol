@@ -239,43 +239,44 @@ contract BSCTest is Test {
      * @notice Authorized protocol contract can receive approved tokens while paused.
      * @dev Simulates the CoinEngine transferFrom repayment/liquidation flow.
      */
-    // function test_pausedTokenAllowsAuthorizedBurnerTransferFrom() public {
-    //     address authorizedBurner = makeAddr("authorizedBurner");
+    function test_pausedTokenAllowsAuthorizedBurnerTransferFrom() public {
+        address authorizedBurner = makeAddr("authorizedBurner");
 
-    //     bsc.mint(recipient, INITIAL_MINT);
+        // minting tokens to the recipient
+        bsc.mint(recipient, INITIAL_MINT);
+        // Approving authorizedBurner use the tokens
+        vm.prank(recipient);
+        bsc.approve(authorizedBurner, 50e18);
 
-    //     vm.prank(recipient);
-    //     bsc.approve(authorizedBurner, 50e18);
+        vm.startPrank(admin);
+        bsc.grantRole(bsc.BURNER_ROLE(), authorizedBurner);
+        vm.stopPrank();
 
-    //     vm.startPrank(admin);
-    //     bsc.grantRole(bsc.BURNER_ROLE(), authorizedBurner);
-    //     vm.stopPrank();
+        vm.prank(pauser);
+        bsc.pause();
 
-    //     vm.prank(pauser);
-    //     bsc.pause();
+        vm.prank(authorizedBurner);
+        bsc.transferFrom(recipient, authorizedBurner, 50e18);
 
-    //     vm.prank(authorizedBurner);
-    //     bsc.transferFrom(recipient, authorizedBurner, 50e18);
-
-    //     assertEq(bsc.balanceOf(authorizedBurner), 50e18);
-    //     assertEq(bsc.balanceOf(recipient), 50e18);
-    //     assertEq(bsc.allowance(recipient, authorizedBurner), 0);
-    // }
+        assertEq(bsc.balanceOf(authorizedBurner), 50e18);
+        assertEq(bsc.balanceOf(recipient), 50e18);
+        assertEq(bsc.allowance(recipient, authorizedBurner), 0);
+    }
 
     /**
      * @notice Authorized burner can burn its own balance while paused.
      */
-    // function test_pausedTokenAllowsAuthorizedBurnerToBurn() public {
-    //     bsc.mint(address(this), INITIAL_MINT);
+    function test_pausedTokenAllowsAuthorizedBurnerToBurn() public {
+        bsc.mint(address(this), INITIAL_MINT);
 
-    //     vm.prank(pauser);
-    //     bsc.pause();
+        vm.prank(pauser);
+        bsc.pause();
 
-    //     bsc.burn(40e18);
+        bsc.burn(40e18);
 
-    //     assertEq(bsc.balanceOf(address(this)), 60e18);
-    //     assertEq(bsc.totalSupply(), 60e18);
-    // }
+        assertEq(bsc.balanceOf(address(this)), 60e18);
+        assertEq(bsc.totalSupply(), 60e18);
+    }
 
     /**
      * @notice Burner cannot transfer tokens to an arbitrary third party while paused.
@@ -344,19 +345,19 @@ contract BSCTest is Test {
     /**
      * @notice Authorized burner cannot burn more than its balance while paused.
      */
-    // function test_pausedTokenBurnRevertsOnInsufficientBalance() public {
-    //     bsc.mint(address(this), INITIAL_MINT);
+    function test_pausedTokenBurnRevertsOnInsufficientBalance() public {
+        bsc.mint(address(this), INITIAL_MINT);
 
-    //     vm.prank(pauser);
-    //     bsc.pause();
+        vm.prank(pauser);
+        bsc.pause();
 
-    //     vm.expectRevert(
-    //         abi.encodeWithSignature(
-    //             "ERC20InsufficientBalance(address,uint256,uint256)", address(this), INITIAL_MINT, INITIAL_MINT + 1
-    //         )
-    //     );
-    //     bsc.burn(INITIAL_MINT + 1);
-    // }
+        vm.expectRevert(
+            abi.encodeWithSignature(
+                "ERC20InsufficientBalance(address,uint256,uint256)", address(this), INITIAL_MINT, INITIAL_MINT + 1
+            )
+        );
+        bsc.burn(INITIAL_MINT + 1);
+    }
 
     function test_adminCanUnpause() public {
         vm.prank(pauser);
@@ -495,7 +496,7 @@ contract BSCTest is Test {
         vm.prank(admin);
         bsc.beginDefaultAdminTransfer(proposedAdmin);
 
-        vm.warp(block.timestamp + bsc.defaultAdminDelay());
+        vm.warp(block.timestamp + bsc.defaultAdminDelay() + 1);
 
         vm.expectRevert();
 
@@ -504,18 +505,288 @@ contract BSCTest is Test {
     }
 
     // /**
-    //  * @notice Proposed admin can accept after the required delay.
+    //  * @notice Proposed admin can accept after the required delay.(Not at exact delay or before delay)
     //  */
-    // function test_proposedAdminCanAcceptAfterDelay() public {
-    //     vm.prank(admin);
-    //     bsc.beginDefaultAdminTransfer(proposedAdmin);
+    function test_proposedAdminCanAcceptAfterDelay() public {
+        vm.prank(admin);
+        bsc.beginDefaultAdminTransfer(proposedAdmin);
 
-    //     vm.warp(block.timestamp + bsc.defaultAdminDelay());
+        vm.warp(block.timestamp + bsc.defaultAdminDelay() + 1);
 
-    //     vm.prank(proposedAdmin);
-    //     bsc.acceptDefaultAdminTransfer();
+        vm.prank(proposedAdmin);
+        bsc.acceptDefaultAdminTransfer();
 
-    //     assertTrue(bsc.hasRole(bsc.DEFAULT_ADMIN_ROLE(), proposedAdmin));
-    //     assertFalse(bsc.hasRole(bsc.DEFAULT_ADMIN_ROLE(), admin));
-    // }
+        assertTrue(bsc.hasRole(bsc.DEFAULT_ADMIN_ROLE(), proposedAdmin));
+        assertFalse(bsc.hasRole(bsc.DEFAULT_ADMIN_ROLE(), admin));
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                     ADMIN TRANSFER HELPER
+    //////////////////////////////////////////////////////////////*/
+    function _completeAdminTransfer() internal {
+        vm.prank(admin);
+        bsc.beginDefaultAdminTransfer(proposedAdmin);
+
+        vm.warp(block.timestamp + bsc.defaultAdminDelay() + 1);
+
+        vm.prank(proposedAdmin);
+        bsc.acceptDefaultAdminTransfer();
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                     ADMIN TRANSFER CANCELLATION
+    //////////////////////////////////////////////////////////////*/
+
+    function test_adminCanCancelDefaultAdminTransfer() public {
+        vm.prank(admin);
+        bsc.beginDefaultAdminTransfer(proposedAdmin);
+
+        vm.prank(admin);
+        bsc.cancelDefaultAdminTransfer();
+
+        (address pendingAdmin, uint48 schedule) = bsc.pendingDefaultAdmin();
+
+        assertEq(pendingAdmin, address(0));
+        assertEq(schedule, 0);
+    }
+
+    function test_nonAdminCannotCancelDefaultAdminTransfer() public {
+        vm.prank(admin);
+        bsc.beginDefaultAdminTransfer(proposedAdmin);
+
+        vm.expectRevert(
+            abi.encodeWithSignature(
+                "AccessControlUnauthorizedAccount(address,bytes32)", attacker, bsc.DEFAULT_ADMIN_ROLE()
+            )
+        );
+
+        vm.prank(attacker);
+        bsc.cancelDefaultAdminTransfer();
+    }
+
+    function test_proposedAdminCannotAcceptAfterCancellation() public {
+        vm.prank(admin);
+        bsc.beginDefaultAdminTransfer(proposedAdmin);
+
+        vm.prank(admin);
+        bsc.cancelDefaultAdminTransfer();
+
+        vm.warp(block.timestamp + bsc.defaultAdminDelay() + 1);
+
+        vm.expectRevert();
+
+        vm.prank(proposedAdmin);
+        bsc.acceptDefaultAdminTransfer();
+    }
+
+    function test_adminCanInitiateNewTransferAfterCancellation() public {
+        address secondProposedAdmin = makeAddr("secondProposedAdmin");
+
+        vm.prank(admin);
+        bsc.beginDefaultAdminTransfer(proposedAdmin);
+
+        vm.prank(admin);
+        bsc.cancelDefaultAdminTransfer();
+
+        vm.prank(admin);
+        bsc.beginDefaultAdminTransfer(secondProposedAdmin);
+
+        (address pendingAdmin,) = bsc.pendingDefaultAdmin();
+
+        assertEq(pendingAdmin, secondProposedAdmin);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                      ADMIN HANDOVER SECURITY
+    //////////////////////////////////////////////////////////////*/
+
+    function test_oldAdminCannotGrantRolesAfterHandover() public {
+        _completeAdminTransfer();
+
+        bytes32 role = bsc.MINTER_ROLE();
+
+        vm.expectRevert(
+            abi.encodeWithSignature(
+                "AccessControlUnauthorizedAccount(address,bytes32)", admin, bsc.DEFAULT_ADMIN_ROLE()
+            )
+        );
+
+        vm.prank(admin);
+        bsc.grantRole(role, attacker);
+    }
+
+    function test_newAdminCanGrantRolesAfterHandover() public {
+        _completeAdminTransfer();
+
+        bytes32 role = bsc.MINTER_ROLE();
+
+        vm.prank(proposedAdmin);
+        bsc.grantRole(role, attacker);
+
+        assertTrue(bsc.hasRole(role, attacker));
+    }
+
+    function test_oldAdminCannotUnpauseAfterHandover() public {
+        vm.prank(pauser);
+        bsc.pause();
+
+        _completeAdminTransfer();
+
+        vm.expectRevert(
+            abi.encodeWithSignature(
+                "AccessControlUnauthorizedAccount(address,bytes32)", admin, bsc.DEFAULT_ADMIN_ROLE()
+            )
+        );
+
+        vm.prank(admin);
+        bsc.unpause();
+
+        assertTrue(bsc.paused());
+    }
+
+    function test_newAdminCanUnpauseAfterHandover() public {
+        vm.prank(pauser);
+        bsc.pause();
+
+        _completeAdminTransfer();
+
+        vm.prank(proposedAdmin);
+        bsc.unpause();
+
+        assertFalse(bsc.paused());
+    }
+
+    function test_adminCannotRenounceDefaultAdminDirectly() public {
+        bytes32 defaultAdminRole = bsc.DEFAULT_ADMIN_ROLE();
+
+        vm.expectRevert();
+
+        vm.prank(admin);
+        bsc.renounceRole(defaultAdminRole, admin);
+
+        assertTrue(bsc.hasRole(defaultAdminRole, admin));
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                        ROLE REVOCATION SECURITY
+    //////////////////////////////////////////////////////////////*/
+
+    function test_revokedMinterCannotMint() public {
+        bytes32 minterRole = bsc.MINTER_ROLE();
+
+        vm.prank(admin);
+        bsc.revokeRole(minterRole, address(this));
+
+        vm.expectRevert(
+            abi.encodeWithSignature("AccessControlUnauthorizedAccount(address,bytes32)", address(this), minterRole)
+        );
+
+        bsc.mint(recipient, INITIAL_MINT);
+    }
+
+    function test_revokedBurnerCannotBurn() public {
+        bytes32 burnerRole = bsc.BURNER_ROLE();
+
+        bsc.mint(address(this), INITIAL_MINT);
+
+        vm.prank(admin);
+        bsc.revokeRole(burnerRole, address(this));
+
+        vm.expectRevert(
+            abi.encodeWithSignature("AccessControlUnauthorizedAccount(address,bytes32)", address(this), burnerRole)
+        );
+
+        bsc.burn(10e18);
+    }
+
+    function test_revokedBurnerCannotUseRecoveryTransferWhilePaused() public {
+        address authorizedBurner = makeAddr("authorizedBurner");
+
+        bytes32 burnerRole = bsc.BURNER_ROLE();
+
+        bsc.mint(recipient, INITIAL_MINT);
+
+        vm.prank(recipient);
+        bsc.approve(authorizedBurner, 50e18);
+
+        vm.startPrank(admin);
+        bsc.grantRole(burnerRole, authorizedBurner);
+        bsc.revokeRole(burnerRole, authorizedBurner);
+        vm.stopPrank();
+
+        vm.prank(pauser);
+        bsc.pause();
+
+        vm.expectRevert(abi.encodeWithSignature("EnforcedPause()"));
+
+        vm.prank(authorizedBurner);
+        bsc.transferFrom(recipient, authorizedBurner, 50e18);
+
+        assertEq(bsc.balanceOf(authorizedBurner), 0);
+        assertEq(bsc.balanceOf(recipient), INITIAL_MINT);
+    }
+
+    /*//////////////////////////////////////////////////////////////
+                        ERC20 EDGE CASES
+    //////////////////////////////////////////////////////////////*/
+
+    function test_pausedTokenBlocksZeroValueTransfer() public {
+        bsc.mint(address(this), INITIAL_MINT);
+
+        vm.prank(pauser);
+        bsc.pause();
+
+        vm.expectRevert(abi.encodeWithSignature("EnforcedPause()"));
+
+        bsc.transfer(recipient, 0);
+    }
+
+    function test_approveWorksWhilePaused() public {
+        vm.prank(pauser);
+        bsc.pause();
+
+        bsc.approve(attacker, 50e18);
+
+        assertEq(bsc.allowance(address(this), attacker), 50e18);
+    }
+
+    function test_transferFromRevertsOnInsufficientAllowance() public {
+        bsc.mint(address(this), INITIAL_MINT);
+
+        bsc.approve(attacker, 10e18);
+
+        vm.expectRevert(
+            abi.encodeWithSignature("ERC20InsufficientAllowance(address,uint256,uint256)", attacker, 10e18, 11e18)
+        );
+
+        vm.prank(attacker);
+        bsc.transferFrom(address(this), recipient, 11e18);
+    }
+
+    function test_transferFromRevertsOnInsufficientBalance() public {
+        bsc.mint(recipient, 5e18);
+
+        vm.prank(recipient);
+        bsc.approve(attacker, 10e18);
+
+        vm.expectRevert(
+            abi.encodeWithSignature("ERC20InsufficientBalance(address,uint256,uint256)", recipient, 5e18, 6e18)
+        );
+
+        vm.prank(attacker);
+        bsc.transferFrom(recipient, attacker, 6e18);
+    }
+
+    function test_mintAllowedAgainAfterBurningBelowCap() public {
+        uint256 cap = bsc.cap();
+
+        bsc.mint(address(this), cap);
+
+        bsc.burn(100e18);
+
+        bsc.mint(recipient, 100e18);
+
+        assertEq(bsc.totalSupply(), cap);
+        assertEq(bsc.balanceOf(recipient), 100e18);
+    }
 }

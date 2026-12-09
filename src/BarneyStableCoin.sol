@@ -3,7 +3,7 @@ pragma solidity ^0.8.28;
 
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import {ERC20Capped} from "@openzeppelin/contracts/token/ERC20/extensions/ERC20Capped.sol";
-import {ERC20Pausable} from "@openzeppelin/contracts/token/ERC20/extensions/ERC20Pausable.sol";
+import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {
     AccessControlDefaultAdminRules
 } from "@openzeppelin/contracts/access/extensions/AccessControlDefaultAdminRules.sol";
@@ -32,7 +32,7 @@ import {
  * This preserves repayment and liquidation burn operations while restricting
  * ordinary token activity during an emergency.
  */
-contract BarneyStableCoin is ERC20, ERC20Capped, ERC20Pausable, AccessControlDefaultAdminRules {
+contract BarneyStableCoin is ERC20, ERC20Capped, Pausable, AccessControlDefaultAdminRules {
     /*//////////////////////////////////////////////////////////////
                                 ERRORS
     //////////////////////////////////////////////////////////////*/
@@ -182,7 +182,7 @@ contract BarneyStableCoin is ERC20, ERC20Capped, ERC20Pausable, AccessControlDef
      * @param to Address receiving tokens. address(0) indicates burning.
      * @param value Amount of tokens being transferred, minted, or burned.
      */
-    function _update(address from, address to, uint256 value) internal override(ERC20, ERC20Capped, ERC20Pausable) {
+    function _update(address from, address to, uint256 value) internal override(ERC20, ERC20Capped) {
         if (paused()) {
             address caller = _msgSender();
 
