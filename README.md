@@ -5,6 +5,7 @@
 [![Oracle](https://img.shields.io/badge/Oracle-Chainlink-blue)](https://chain.link/)
 [![Network](https://img.shields.io/badge/Network-Sepolia-purple)](https://sepolia.etherscan.io/)
 [![Token Standard](https://img.shields.io/badge/Token-ERC--20-green)](https://ethereum.org/en/developers/docs/standards/tokens/erc-20/)
+[![Tests](https://img.shields.io/badge/Tests-161%20Passing-success)](#testing)
 
 > **Barney StableCoin is an overcollateralized, USD-denominated stablecoin protocol engineered around controlled token issuance, multi-asset collateral, oracle-driven valuation, automated liquidation and transparent debt accounting.**
 
@@ -13,18 +14,19 @@ Built with Solidity and Foundry, the protocol explores the engineering challenge
 The architecture separates token functionality, collateral management and oracle operations into three core components:
 
 - **BarneyStableCoin:** The ERC-20 stablecoin, featuring capped supply, role-based access control, delayed administrative transfers and granular emergency controls.
-- **CoinEngine:** The protocol's collateral management, borrowing, repayment, liquidation and financial accounting engine.
+- **CoinEngine:** The collateral management, borrowing, repayment, liquidation and financial accounting engine.
 - **OracleLib:** Chainlink price-feed integration, validation and collateral valuation support.
 
 The wider Barney ecosystem also envisions **Barney Guardian**, a governance and protocol safety layer designed to explore additional mechanisms for protocol resilience.
 
-The project is currently undergoing security hardening, contract integration and verification. It is not presented as an audited or production-ready financial system.
+The current implementation has passed its complete reported Foundry test suite, including unit, fuzz, invariant and Sepolia fork integration tests. The contracts are still undergoing architectural review and security hardening. The project is not presented as independently audited or production-ready.
 
 **Network:** Ethereum Sepolia Testnet  
 **Stablecoin:** BarneyStableCoin (BSC)  
 **Chain ID:** 11155111  
 **Compiler:** Solidity 0.8.38  
-**Framework:** Foundry
+**Framework:** Foundry  
+**Latest reported test result:** 161 passed, 0 failed
 
 📄 **Technical Whitepaper:** [Barney StableCoin Technical Whitepaper](docs/whitepaper/Barney_StableCoin_Technical_Whitepaper_Polished.pdf)
 
@@ -41,7 +43,6 @@ The project is currently undergoing security hardening, contract integration and
 - [Stablecoin Token Design](#stablecoin-token-design)
 - [Protocol Functionality](#protocol-functionality)
 - [Protocol Lifecycle](#protocol-lifecycle)
-- [Core Financial Flows](#core-financial-flows)
 - [Liquidation and Risk Management](#liquidation-and-risk-management)
 - [Reserve and Bad-Debt Accounting](#reserve-and-bad-debt-accounting)
 - [Oracle Integration and Price Safety](#oracle-integration-and-price-safety)
@@ -64,7 +65,7 @@ The project is currently undergoing security hardening, contract integration and
 
 Barney StableCoin implements an overcollateralized stablecoin architecture centered around an ERC-20 token and a dedicated collateral management engine.
 
-Users are intended to deposit supported crypto assets as collateral and mint BSC against their collateralized positions, subject to protocol-defined borrowing limits and health-factor requirements.
+Users deposit supported crypto assets as collateral and mint BSC against their collateralized positions, subject to protocol-defined borrowing limits and health-factor requirements.
 
 The system is designed around several fundamental engineering principles:
 
@@ -118,11 +119,11 @@ The objective is to develop and verify a robust stablecoin architecture while do
 | Oracle | Chainlink Price Feeds |
 | Liquidation threshold | 55% |
 | Liquidation bonus | 10% |
-| Network | Ethereum Sepolia |
+| Network configuration | Ethereum Sepolia |
 | Chain ID | 11155111 |
 | Compiler | Solidity 0.8.38 |
 | Framework | Foundry |
-| BarneyStableCoin unit tests | 63 reported passing |
+| Latest reported test result | 161 passed, 0 failed |
 | Independent security audit | Not completed |
 
 These values describe the documented configuration and development design. They do not independently establish solvency, market stability or production readiness.
@@ -133,9 +134,9 @@ The BTC-like collateral token is an eight-decimal test ERC-20 mock. It is not ca
 
 ## Development Status
 
-Barney StableCoin is undergoing continued development and security hardening.
+Barney StableCoin has completed a significant round of token security hardening, CoinEngine integration testing and protocol-wide automated testing.
 
-The implementation status is deliberately separated from planned functionality so that the repository does not present proposed architecture as deployed or verified infrastructure.
+The current implementation passes all reported Foundry test suites. Further work remains around architectural review, deployment authority, governance integration and independent security analysis.
 
 ### Implemented
 
@@ -149,35 +150,36 @@ The implementation status is deliberately separated from planned functionality s
 - Delayed, two-step default-admin transfer using `AccessControlDefaultAdminRules`.
 - Two-day default-admin transfer delay.
 - `BarneyTimelock.sol`, extending OpenZeppelin `TimelockController`.
-- Expanded BarneyStableCoin unit-test suite with 63 reported passing tests covering token behavior, role permissions, supply limits, pause controls and administrative handover.
+- CoinEngine authorization through `MINTER_ROLE` and `BURNER_ROLE` in the tested deployment fixtures.
+- Collateral, borrowing, repayment, liquidation, reserve and bad-debt accounting implementation.
+- Unit, fuzz, invariant and fork integration test suites.
+- Successful complete reported Foundry test run: 161 passed, 0 failed.
 
-### In Progress
+### Current Review and Hardening Work
 
-- Reviewing and validating the expanded token test suite.
-- Completing CoinEngine integration with the updated token permissions.
-- Reviewing borrowing, repayment, liquidation and reserve-accounting behavior.
-- Finalizing the administrative authority and Timelock integration model.
-- Updating deployment scripts and network configuration.
-- Completing protocol-wide regression testing.
-- Re-running fuzz and invariant testing against the updated implementation.
+- Reviewing CoinEngine architecture, financial transitions and accounting assumptions.
+- Reviewing test assertions to establish that they verify the intended security properties.
+- Reviewing deployment scripts and administrative authority configuration.
+- Finalizing the Safe and Timelock governance model.
+- Reviewing collateral risk parameters and borrowing constraints.
 - Performing static analysis and adversarial security review.
-- Preparing a new Sepolia deployment.
+- Preparing a new Sepolia deployment after deployment and governance decisions are finalized.
 
 ### Not Yet Completed
 
 - Final deployment of governance and emergency Safe multisigs.
 - Final Timelock deployment and administrative integration.
-- Complete protocol-wide integration verification.
+- Final administrative role handover and revocation of temporary deployment privileges.
 - Independent third-party smart-contract security audit.
 - Formal verification.
 - Production mainnet deployment.
 - Barney Guardian implementation and integration.
 
-**Important:** The 63 passing tests refer specifically to the BarneyStableCoin unit-test suite. They do not establish that the entire protocol, CoinEngine integration, invariant suite or deployment architecture has passed verification.
+**Testing status:** The 161 passing tests represent the current reported complete test run. They are automated verification results, not a substitute for independent security review or proof of production safety.
 
 The existing Sepolia deployment represents an earlier version of the protocol and does not automatically include the updated token architecture.
 
-A new deployment is required after integration, configuration and verification are complete.
+A new deployment is required after integration, configuration and deployment verification are complete.
 
 ---
 
@@ -257,7 +259,7 @@ Responsibilities:
 - Reserve accounting.
 - Bad-debt recognition.
 
-CoinEngine integration with the updated token architecture and its associated security properties remain under development and verification.
+The current CoinEngine implementation has passed its reported unit and integration test suites. Its architecture and financial transitions remain scheduled for deeper manual review and refactoring where necessary.
 
 ### BarneyTimelock.sol
 
@@ -291,7 +293,7 @@ Provides network-specific deployment configuration, including collateral token a
 
 Responsible for deploying the protocol contracts and establishing their required permissions and administrative relationships.
 
-The deployment script is being updated to support the revised token constructor, role assignments and intended governance architecture.
+The deployment script requires final review to ensure the updated token constructor, role assignments and intended governance architecture are handled correctly.
 
 ---
 
@@ -338,14 +340,14 @@ The token enforces a hard maximum supply of:
 
 **10,000,000 BSC**
 
-The cap is enforced at the token-contract level using OpenZeppelin's `ERC20Capped`.
+The cap is enforced at the token-contract level using OpenZeppelin `ERC20Capped`.
 
 Even an authorized minter cannot issue tokens beyond the configured maximum supply.
 
-The token supply cap is distinct from the CoinEngine borrowing cap:
+The token supply cap is distinct from the CoinEngine borrowing constraints:
 
 - **Supply cap:** Maximum BSC that can exist.
-- **Borrow cap:** Maximum amount the protocol permits users to borrow under its risk policy.
+- **Borrowing constraints:** Limits and collateralization rules applied to user borrowing.
 
 ### Controlled Burning
 
@@ -374,13 +376,11 @@ This policy is intended to preserve critical repayment and liquidation burn path
 
 The exception is enforced through the `BURNER_ROLE` trust boundary. The token itself does not prove that a recovery transfer originated from a specific CoinEngine repayment or liquidation function.
 
-Consequently, the burner role must be assigned only to trusted protocol infrastructure, and the CoinEngine integration must receive dedicated security review and integration testing.
+Consequently, the burner role must be assigned only to trusted protocol infrastructure, and the CoinEngine integration requires dedicated security review.
 
 ---
 
 ## Protocol Functionality
-
-The intended protocol functionality is summarized below.
 
 | Capability | Description |
 |---|---|
@@ -390,7 +390,6 @@ The intended protocol functionality is summarized below.
 | Collateral redemption | Withdraws eligible collateral |
 | USD valuation | Uses Chainlink price feeds |
 | Health factor | Evaluates collateralization risk |
-| Borrow caps | Limits protocol borrowing exposure |
 | Liquidation | Recovers collateral against eligible debt |
 | Reserve accounting | Tracks protocol-owned collateral |
 | Bad-debt recognition | Records unrecovered debt |
@@ -398,7 +397,7 @@ The intended protocol functionality is summarized below.
 | Emergency pause | Provides emergency intervention |
 | Accounting views | Exposes collateral, debt and reserve data |
 
-The functionality above describes the protocol's intended scope. Individual operations must be considered verified only after their implementation and associated tests have been reviewed.
+The functionality above describes the implemented protocol scope. Automated test success demonstrates tested behavior under the configured test scenarios, not exhaustive correctness under every possible execution.
 
 ## Protocol Lifecycle
 
@@ -413,47 +412,6 @@ The protocol follows a collateralized issuance lifecycle.
 7. **Redemption:** Eligible collateral can be withdrawn subject to risk constraints.
 8. **Liquidation:** Unhealthy positions can be liquidated to recover outstanding debt.
 9. **Accounting:** Reserves and recognized bad debt are maintained separately.
-
-## Core Financial Flows
-
-### Collateral Deposit and Valuation
-
-Users deposit supported ERC-20 assets into CoinEngine.
-
-The engine records collateral balances and obtains USD-denominated values through OracleLib.
-
-The protocol accounts for different token decimal configurations:
-
-- WETH: 18 decimals.
-- BTC mock: 8 decimals.
-
-### Stablecoin Minting
-
-Users request BSC issuance against deposited collateral.
-
-The intended CoinEngine flow is:
-
-1. Retrieve the user's collateral balances.
-2. Calculate total collateral value.
-3. Evaluate outstanding debt.
-4. Calculate the resulting health factor.
-5. Enforce applicable collateralization constraints.
-6. Enforce borrowing limits.
-7. Mint BSC when the position satisfies protocol requirements.
-
-### Repayment and Burning
-
-Users repay outstanding BSC debt through CoinEngine.
-
-The intended repayment mechanism transfers BSC to CoinEngine, invokes its authorized burn function and updates outstanding debt and recognized bad-debt accounting.
-
-Repayment should remain possible for underwater positions, subject to the final emergency-control policy.
-
-### Collateral Redemption
-
-Users can redeem eligible collateral when the resulting position satisfies the protocol's applicable risk constraints.
-
-The engine must maintain accounting consistency across user collateral, outstanding debt and protocol reserves.
 
 ---
 
@@ -474,13 +432,13 @@ Positions crossing the configured liquidation boundary become eligible for liqui
 | Liquidation threshold | 55% |
 | Liquidation bonus | 10% |
 
-Liquidation is designed to allow eligible participants to repay outstanding debt in exchange for collateral and an incentive.
+Liquidation allows eligible participants to repay outstanding debt in exchange for collateral and an incentive.
 
 The mechanism aims to reduce protocol exposure to undercollateralized positions.
 
 Liquidation safety depends on correct collateral valuation, debt accounting, incentive calculations, token transfers and execution constraints. These properties require protocol-level testing and adversarial review.
 
-Borrow caps and collateral-specific risk parameters must be enforced independently of the token's maximum supply.
+Borrowing constraints and collateral-specific risk parameters must be enforced independently of the token's maximum supply.
 
 ## Reserve and Bad-Debt Accounting
 
@@ -516,7 +474,7 @@ The protocol uses Chainlink AggregatorV3 price feeds for collateral valuation.
 
 Oracle data is a critical dependency because collateral valuation directly influences issuance and liquidation decisions.
 
-Oracle validation must account for:
+Oracle validation accounts for:
 
 - Invalid responses.
 - Stale observations.
@@ -545,7 +503,6 @@ The protocol is being developed with explicit attention to privilege boundaries,
 | Unauthorized emergency pause | `PAUSER_ROLE` |
 | Privileged role administration | `DEFAULT_ADMIN_ROLE` with `AccessControlDefaultAdminRules` |
 | Administrative compromise | Planned multisig and Timelock governance architecture |
-| Reentrancy | Reentrancy protection on relevant entry points |
 | Invalid collateral | Configured collateral support |
 | Incorrect valuation | Chainlink price-feed integration |
 | Decimal mismatch | Token decimal-aware valuation |
@@ -553,15 +510,15 @@ The protocol is being developed with explicit attention to privilege boundaries,
 | Unrecoverable debt | Explicit bad-debt accounting |
 | Accounting inconsistency | Stateful invariant testing |
 
-The controls listed above represent a combination of implemented token protections and broader protocol design controls. They should not be interpreted as proof that every protocol-level risk has been eliminated.
+These controls represent a combination of implemented token protections and broader protocol design controls. They should not be interpreted as proof that every protocol-level risk has been eliminated.
 
 ### Administrative Security
 
-The token uses OpenZeppelin's `AccessControlDefaultAdminRules` for delayed, two-step transfer of `DEFAULT_ADMIN_ROLE`.
+The token uses OpenZeppelin `AccessControlDefaultAdminRules` for delayed, two-step transfer of `DEFAULT_ADMIN_ROLE`.
 
 The configured default-admin transfer delay is two days.
 
-A `BarneyTimelock` contract extending OpenZeppelin's `TimelockController` has also been added.
+A `BarneyTimelock` contract extending OpenZeppelin `TimelockController` has also been added.
 
 The intended administrative architecture separates governance authorization, delayed execution and emergency intervention:
 
@@ -604,30 +561,26 @@ No independent third-party security audit or formal verification certification i
 
 ## Protocol Invariants
 
-Invariant testing is intended to evaluate important accounting properties across sequences of generated protocol actions.
+Invariant testing evaluates important accounting properties across sequences of generated protocol actions.
 
-The documented properties include:
+The current invariant suite checks five properties:
 
-- Physical collateral held by CoinEngine reconciles with user collateral and protocol reserves.
-- Public getters remain callable.
-- BSC total supply reconciles with outstanding debt across tracked handler actors.
-- Aggregate recognized bad debt reconciles with tracked user-level bad debt.
-- Recognized bad debt does not exceed tracked outstanding debt.
+1. Physical collateral held by CoinEngine reconciles with user collateral and protocol reserves.
+2. Public getter functions remain callable.
+3. BSC total supply reconciles with outstanding debt across tracked handler actors.
+4. Aggregate recognized bad debt reconciles with tracked user-level bad-debt records.
+5. Recognized bad debt does not exceed tracked outstanding debt.
 
-These properties are bounded by the invariant handler, tracked actors and generated actions.
+These properties are bounded by the invariant handler, tracked actors and generated actions. They are not a universal proof of correctness.
 
-They are not a universal proof of correctness.
+The current reported invariant campaign completed:
 
-### Invariant Testing Status
-
-A previous invariant campaign recorded:
-
-- 256 runs.
+- 256 invariant runs.
 - 32,768 handler calls.
+- 0 reverts.
+- 0 discarded calls.
 
-However, subsequent token and protocol refactoring requires the complete invariant suite to be rerun.
-
-Previous passing results must not be treated as evidence that the current implementation passes.
+The invariant results provide evidence that the tested accounting relationships held throughout that campaign.
 
 ---
 
@@ -674,22 +627,23 @@ forge fmt
 
 The project uses Foundry for automated smart-contract testing.
 
-The testing strategy is intended to progress from individual contract behavior to protocol-wide financial properties and adversarial scenarios.
+The current reported complete test run contains **161 passing tests across six test suites**, with zero failures and zero skipped tests.
 
-### Testing Strategy
+### Test Results
 
-| Test Layer | Purpose |
-|---|---|
-| Unit testing | Validates contract functions, access control and accounting |
-| Fuzz testing | Explores generated inputs and edge cases |
-| Invariant testing | Evaluates accounting properties across generated action sequences |
-| Fork testing | Exercises integration behavior against deployed network state |
+| Test Suite | Tests | Result |
+|---|---:|---|
+| BarneyStableCoin unit tests | 63 | Passed |
+| CoinEngine unit tests | 76 | Passed |
+| OracleLib unit tests | 7 | Passed |
+| Sepolia fork integration tests | 6 | Passed |
+| BarneyStableCoin fuzz tests | 8 | Passed |
+| Protocol invariant tests | 1 invariant suite | Passed |
+| **Total** | **161 tests** | **All passed** |
 
 ### BarneyStableCoin Unit Tests
 
-<badge color="success">63 reported passing</badge>
-
-The current reported BarneyStableCoin unit-test suite contains 63 tests.
+**63 passing tests**
 
 Coverage includes:
 
@@ -707,21 +661,89 @@ Coverage includes:
 - Administrative handover security.
 - ERC-20 edge cases.
 
-These results are specific to the token unit-test suite.
+### CoinEngine Unit Tests
 
-They do not establish that CoinEngine integration, the complete protocol suite, fuzz testing, invariant testing or fork testing currently pass.
+**76 passing tests**
 
-The tests are also undergoing manual review to verify that their assertions establish the intended security properties rather than merely exercising code paths.
+Coverage includes:
 
-The complete test suite must be rerun after CoinEngine integration and deployment changes.
+- Constructor validation.
+- Collateral deposits and balance tracking.
+- Collateral valuation.
+- Stablecoin issuance and repayment.
+- Debt tracking.
+- Health-factor calculations.
+- Collateral redemption.
+- Liquidation execution.
+- Liquidation incentives and collateral transfers.
+- Reserve accrual and persistence.
+- Bad-debt recognition.
+- Oracle failure handling.
+- Token decimal handling.
+- Engine minting and burning permissions.
+
+### OracleLib Unit Tests
+
+**7 passing tests**
+
+Coverage includes:
+
+- Fresh price observations.
+- Stale price rejection.
+- Exact timeout boundary behavior.
+- Negative price rejection.
+- Zero price rejection.
+- Future timestamp rejection.
+- Price-update handling.
+
+### Fuzz Testing
+
+**8 passing fuzz tests, 256 runs each.**
+
+The fuzz suite explores:
+
+- Minting and supply changes.
+- Exact mint amounts.
+- Burning and balance constraints.
+- Mint-then-burn state restoration.
+- ERC-20 supply preservation during transfers.
+- Sender balance reduction.
+- Total supply consistency with account balances.
+
+### Invariant Testing
+
+**5 invariant properties, 256 runs and 32,768 handler calls.**
+
+The invariant suite evaluates collateral reconciliation, getter availability, debt and supply consistency, and bad-debt accounting across generated protocol interactions.
+
+### Sepolia Fork Integration Testing
+
+**6 passing fork integration tests.**
+
+The fork suite exercises:
+
+- Full protocol lifecycle.
+- Combined protocol operations.
+- Collateral and accounting reconciliation.
+- Liquidation, reserve and treasury interactions.
+- Stale oracle behavior.
+- Eight-decimal BTC mock collateral handling.
 
 Fork tests require a valid Sepolia RPC endpoint.
+
+### Verification Scope
+
+Passing tests demonstrate that the implementation satisfied the assertions and generated scenarios exercised by the current test suite.
+
+They do not establish exhaustive correctness, eliminate all possible vulnerabilities or replace independent security review.
+
+The test assertions and protocol architecture remain subject to manual review.
 
 ---
 
 ## Deployment
 
-The deployment process is being updated to support the revised token architecture and intended administrative model.
+The deployment process is being reviewed to support the revised token architecture and intended administrative model.
 
 ### Environment Variables
 
@@ -731,7 +753,7 @@ Configure your `.env` file:
 SEPOLIA_RPC_URL=
 ```
 
-Use the configured Foundry deployment account and sender.
+Use a securely configured Foundry deployment account and sender.
 
 ### Deployment Requirements
 
@@ -748,9 +770,7 @@ Before deploying the updated protocol:
 9. Verify all permissions and protocol configuration.
 10. Run deployment and integration verification.
 
-### Deployment Command
-
-The deployment command will be finalized after the updated deployment script is complete.
+The deployment script must be reviewed and validated against the finalized authority model before it is treated as deployment-ready.
 
 Never commit private keys, RPC credentials or other secrets to the repository.
 
@@ -839,9 +859,20 @@ Barney Guardian remains a future development objective.
 - [x] Implement granular pause behavior that preserves authorized burner recovery transfers and burns.
 - [x] Add delayed, two-step default-admin transfer using `AccessControlDefaultAdminRules`.
 - [x] Remove allowance-based `burnFrom()`.
-- [x] Expand BarneyStableCoin unit tests to 63 reported passing tests.
+- [x] Expand BarneyStableCoin unit tests to 63 passing tests.
 
-### Phase 3 — Governance and Emergency Controls
+### Phase 3 — CoinEngine Integration and Verification
+
+- [x] Integrate CoinEngine with the updated token roles in test fixtures.
+- [x] Verify authorized minting and burning.
+- [x] Test borrowing, repayment and collateral redemption.
+- [x] Test liquidation and reserve accounting.
+- [x] Add protocol accounting invariants.
+- [x] Run the complete reported Foundry test suite successfully.
+- [ ] Complete deeper manual review and refactoring of CoinEngine.
+- [ ] Review all financial transitions and edge cases.
+
+### Phase 4 — Governance and Emergency Controls
 
 - [x] Implement delayed, two-step `DEFAULT_ADMIN_ROLE` transfer.
 - [x] Add the `BarneyTimelock` contract extending OpenZeppelin `TimelockController`.
@@ -852,35 +883,18 @@ Barney Guardian remains a future development objective.
 - [ ] Secure initial deployment, role handover and revocation of temporary privileges.
 - [ ] Complete end-to-end emergency pause and recovery testing.
 
-### Phase 4 — CoinEngine Integration
-
-- [ ] Complete CoinEngine integration with the updated token roles.
-- [ ] Verify authorized minting and burning.
-- [ ] Implement and test borrowing caps.
-- [ ] Review repayment and liquidation interactions.
-- [ ] Verify collateral and debt accounting.
-- [ ] Reconcile protocol reserves and bad-debt accounting.
-- [ ] Verify financial invariants.
-
 ### Phase 5 — Deployment and Configuration
 
-- [ ] Update `DeployBSC.s.sol`.
-- [ ] Update `HelperConfig.s.sol`.
-- [ ] Restore and update affected contracts and tests.
+- [ ] Review and update `DeployBSC.s.sol`.
+- [ ] Review and update `HelperConfig.s.sol`.
 - [ ] Validate deployment configuration.
 - [ ] Test administrative role assignment and revocation.
+- [ ] Prepare the updated Sepolia deployment.
 
-### Phase 6 — Protocol Verification
+### Phase 6 — Security Analysis
 
 - [ ] Complete manual review of token unit tests.
-- [ ] Run the complete unit-test suite.
-- [ ] Run fuzz testing.
-- [ ] Resolve invariant failures.
-- [ ] Run Sepolia fork integration tests.
-- [ ] Validate critical financial flows.
-
-### Phase 7 — Security Analysis
-
+- [ ] Complete manual review of CoinEngine.
 - [ ] Run Slither static analysis.
 - [ ] Run Aderyn static analysis.
 - [ ] Review privilege boundaries and attack surfaces.
@@ -889,7 +903,7 @@ Barney Guardian remains a future development objective.
 - [ ] Review pause and recovery scenarios.
 - [ ] Resolve security findings and retest.
 
-### Phase 8 — New Sepolia Deployment
+### Phase 7 — New Sepolia Deployment
 
 - [ ] Deploy the updated token and engine.
 - [ ] Verify administrative permissions.
@@ -911,7 +925,7 @@ Before considering production deployment, the protocol must undergo additional e
 ### Smart-Contract Security
 
 - [ ] Complete independent smart-contract security audit.
-- [ ] Review ownership and key-management architecture.
+- [ ] Review administrative and key-management architecture.
 - [ ] Validate multisig and Timelock controls.
 - [ ] Validate all oracle failure scenarios.
 - [ ] Review liquidation and bad-debt accounting.
@@ -923,7 +937,7 @@ Before considering production deployment, the protocol must undergo additional e
 
 - [ ] Complete manual Sepolia lifecycle testing.
 - [ ] Expand fuzz and invariant testing.
-- [ ] Validate all critical financial invariants.
+- [ ] Validate critical financial invariants.
 - [ ] Verify deployed source code and constructor arguments.
 - [ ] Test collateral, borrowing, repayment and liquidation under adversarial conditions.
 
